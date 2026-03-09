@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宠物店福利抽奖</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; background: #feefd5; text-align: center; margin: 0; padding: 20px; }
+        .card { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-top: 50px; }
+        h1 { color: #d35400; margin-bottom: 10px; }
+        input { width: 80%; padding: 15px; border: 2px solid #f39c12; border-radius: 10px; font-size: 18px; margin: 20px 0; outline: none; }
+        button { background: #e67e22; color: white; border: none; padding: 15px 40px; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
+        button:active { transform: scale(0.95); }
+        #result { margin-top: 20px; font-size: 20px; font-weight: bold; color: #c0392b; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🐶 萌宠店抽奖 🐱</h1>
+        <p>输入手机号即可参与，100%中奖</p>
+        <input type="tel" id="phone" placeholder="请输入手机号" maxlength="11">
+        <br>
+        <button onclick="startDraw()">立即参与抽奖</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function startDraw() {
+            const phone = document.getElementById('phone').value;
+            const resultDiv = document.getElementById('result');
+            
+            if(!phone) return alert('请输入手机号');
+
+            resultDiv.innerText = '正在抽奖中...';
+
+            const res = await fetch('/api/draw', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                resultDiv.innerHTML = `🎉 恭喜中奖：<br><span style="font-size:30px">${data.prize}</span><br><small>请截屏联系店员领取</small>`;
+            } else {
+                resultDiv.innerText = data.msg || '出错了';
+            }
+        }
+    </script>
+</body>
+</html>
